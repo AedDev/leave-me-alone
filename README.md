@@ -40,7 +40,7 @@ When a party invite is declined, a short message is printed in your chat frame.
 ## Notes
 
 - The AddOn only reacts to the `PARTY_INVITE_REQUEST` event and calls the standard `DeclineGroup()` function, so it does not interfere with other invite handling.
-- The TOC file declares `## Interface: 120001`. If the game reports the AddOn as "out of date", update that number to match your client build.
+- The TOC file declares `## Interface: 16001`. If the game reports the AddOn as "out of date", update that number to match your client build.
 
 ## Repository layout
 

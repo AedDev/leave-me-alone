@@ -10,7 +10,7 @@ local ADDON_NAME = "LeaveMeAlone"
 local ICON_ACCEPT = 442272
 local ICON_DENY = 132344
 
-local BUTTON_SIZE = 36
+local BUTTON_SIZE = 72
 local DEFAULT_POINT = { point = "CENTER", relativeTo = "UIParent", relativePoint = "CENTER", x = -300, y = 0 }
 
 local MODE_ACCEPT = "ACCEPT"
@@ -130,14 +130,16 @@ local function CreateButton()
     btn:SetMovable(true)
     btn:EnableMouse(true)
     btn:RegisterForClicks("LeftButtonUp")
-    btn:RegisterForDrag("LeftButton")
     btn:SetClampedToScreen(true)
 
-    -- Round icon, clipped to a circle.
+    -- Round icon, clipped to a circle, centred in the button.
+    local iconSize = BUTTON_SIZE * 0.69
     local icon = btn:CreateTexture(nil, "BACKGROUND")
-    icon:SetAllPoints()
+    icon:SetSize(iconSize, iconSize)
+    icon:SetPoint("CENTER")
     local mask = btn:CreateMaskTexture()
-    mask:SetAllPoints()
+    mask:SetSize(iconSize, iconSize)
+    mask:SetPoint("CENTER")
     mask:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     icon:AddMaskTexture(mask)
     btn.icon = icon
@@ -145,26 +147,46 @@ local function CreateButton()
     -- Ring border around the icon.
     local border = btn:CreateTexture(nil, "OVERLAY")
     border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
-    border:SetSize(BUTTON_SIZE + 14, BUTTON_SIZE + 14)
-    border:SetPoint("CENTER")
+    -- The visible ring sits in the upper-left part of this texture, not in its
+    -- centre. A size of 53/31 of the button, anchored at the top-left, centres
+    -- the ring on the button (the same proportions minimap buttons use).
+    local borderSize = BUTTON_SIZE * 53 / 31
+    border:SetSize(borderSize, borderSize)
+    -- Small horizontal correction so the ring lines up with the icon.
+    border:SetPoint("TOPLEFT", btn, "TOPLEFT", -BUTTON_SIZE * 0.04, 0)
 
     local highlight = btn:CreateTexture(nil, "HIGHLIGHT")
-    highlight:SetAllPoints()
+    highlight:SetSize(iconSize, iconSize)
+    highlight:SetPoint("CENTER")
     highlight:SetTexture("Interface\\Buttons\\ButtonHilight-Round")
     highlight:SetBlendMode("ADD")
 
-    -- Dragging with Shift held, so normal clicks still toggle.
-    btn:SetScript("OnDragStart", function(self)
-        if IsShiftKeyDown() then
+    -- Shift + left-drag moves the button. A plain click toggles the mode.
+    -- The move ends with a mouse-up that also produces a click, so a
+    -- flag suppresses the toggle right after a move.
+    local isMoving = false
+    local justMoved = false
+
+    btn:SetScript("OnMouseDown", function(self, mouseButton)
+        if mouseButton == "LeftButton" and IsShiftKeyDown() then
+            isMoving = true
             self:StartMoving()
         end
     end)
-    btn:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-        SavePosition()
+    btn:SetScript("OnMouseUp", function(self, mouseButton)
+        if isMoving and mouseButton == "LeftButton" then
+            isMoving = false
+            justMoved = true
+            self:StopMovingOrSizing()
+            SavePosition()
+        end
     end)
 
     btn:SetScript("OnClick", function()
+        if justMoved then
+            justMoved = false
+            return
+        end
         ToggleMode()
     end)
 
