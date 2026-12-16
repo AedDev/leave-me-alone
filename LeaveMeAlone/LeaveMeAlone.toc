@@ -1,0 +1,9 @@
+## Interface: 120001
+## Title: Leave Me Alone
+## Notes: Adds a HUD button that toggles automatic refusal of party invites.
+## Author: AedDev
+## Version: 1.0.0
+## SavedVariables: LeaveMeAloneDB
+## IconTexture: 132344
+
+LeaveMeAlone.lua
